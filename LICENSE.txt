@@ -1,0 +1,4 @@
+LICENSE AGREEMENT
+
+This software is provided for educational purposes.
+By installing and using this software, you agree to the terms of this license.
