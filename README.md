@@ -1,85 +1,97 @@
 # Installer Generator (DSL-based)
 
-## 1. Опис проєкту
+---
 
-**Installer Generator** — це Python-проєкт для генерації інсталяторів програмного забезпечення на основі декларативної конфігурації (DSL у форматі YAML).
-
-Проєкт дозволяє:
-- описувати параметри інсталятора у простому YAML-файлі;
-- автоматично генерувати інсталяторні скрипти;
-- збирати `.exe`-інсталятори для Windows;
-- працювати як через **CLI**, так і через **графічний майстер (GUI)**.
-
-На даний момент підтримуються два бекенди:
-- **NSIS**
-- **Inno Setup**
-
-Проєкт реалізований з використанням патернів проєктування (Builder, Bridge, Factory, Interpreter) і може бути легко розширений новими бекендами інсталяторів.
+**Table of Contents**
+1. [Project Description](#-project-description)
+2. [Project Structure](#-project-structure)
+3. [How to Launch the Project](#-how-to-launch-the-project)
+   - [Installation](#1-installation)
+   - [Launch via CLI](#2-launch-via-cli)
+   - [Launch via GUI](#3-launch-via-gui)
+4. [Technologies](#-technologies)
 
 ---
 
-## 2. Структура проєкту
+## 📝 Project Description
+
+**Installer Generator** — a Python project for generating software installers based on declarative configuration (DSL in YAML format).
+
+The project allows you to:
+- describe installer parameters in a simple YAML file;
+- automatically generate installer scripts;
+- build `.exe` installers for Windows;
+- work both via **CLI** and via **graphical wizard (GUI)**.
+
+Currently, two backends are supported:
+- **NSIS**
+- **Inno Setup**
+
+The project was implemented using design patterns (Builder, Bridge, Factory, Interpreter) and can be easily extended with new installer backends.
+
+---
+
+## 📂 Project Structure
 
 ```text
 installer-generator/
 ├── installer_gen/
 │   ├── backends/
-│   │   ├── nsis.py              # Реалізація бекенду NSIS
-│   │   ├── inno.py              # Реалізація бекенду Inno Setup
-│   │   └── _common.py           # Спільні утиліти (run_cmd, which, env)
+│   │   ├── nsis.py              # Implementation of the NSIS backend
+│   │   ├── inno.py              # Implementation of the Inno Setup backend
+│   │   └── _common.py           # Common utilities (run_cmd, which, env)
 │   │
 │   ├── config/
-│   │   ├── models.py            # Pydantic-моделі конфігурації
-│   │   └── io.py                # Завантаження / збереження YAML
+│   │   ├── models.py            # Pydantic configuration models
+│   │   └── io.py                # Loading/saving YAML
 │   │
 │   ├── core/
-│   │   ├── builder.py           # Основна логіка збірки інсталятора
-│   │   └── validator.py         # Валідація конфігурації
+│   │   ├── builder.py           # The core logic of the installer assembly
+│   │   └── validator.py         # Configuration validation
 │   │
 │   ├── gui/
-│   │   └── wizard.py            # 2-кроковий GUI-майстер (Tkinter)
+│   │   └── wizard.py            # 2-step GUI wizard (Tkinter)
 │   │
 │   ├── patterns/
-│   │   ├── backend_bridge.py    # Bridge-патерн для бекендів
+│   │   ├── backend_bridge.py    # Bridge pattern for backends
 │   │   ├── build_builder.py     # Builder + Director
-│   │   └── interpreter.py       # Interpreter для шляхів
+│   │   └── interpreter.py       # Interpreter for routes
 │   │
 │   ├── templates/
-│   │   ├── nsis.nsi.j2          # Jinja2-шаблон NSIS
-│   │   └── inno.iss.j2          # Jinja2-шаблон Inno Setup
+│   │   ├── nsis.nsi.j2          # Jinja2-template NSIS
+│   │   └── inno.iss.j2          # Jinja2-template Inno Setup
 │   │
 │   ├── db/
-│   │   ├── models.py            # SQLAlchemy-моделі
-│   │   └── session.py           # Сесія БД
+│   │   ├── models.py            # SQLAlchemy-models
+│   │   └── session.py           # Session in DB
 │   │
-│   └── cli.py                   # CLI-інтерфейс
+│   └── cli.py                   # CLI-interface
 │
-├── build/                        # Каталог збірки (генерується)
-│   ├── installer_specs/          # .nsi / .iss файли
-│   ├── payload/                  # Файли для інсталяції
-│   ├── output/                   # Готові .exe
-│   └── logs/                     # Логи компіляції
+├── build/                        # Assembly catalogue (generated)
+│   ├── installer_specs/          # .nsi / .iss files
+│   ├── payload/                  # Files for installation
+│   ├── output/                   # Ready .exe
+│   └── logs/                     # Compilation logs
 │
-├── installer.yml                 # Приклад DSL-конфігурації
 ├── requirements.txt
 └── README.md
 ```
 
 ---
 
-## 3. Як запустити проєкт
+## 🚀 How to launch the project
 
-### 3.1 Підготовка середовища
+### 1. Installation
 
-1) Клонуйте репозиторій та перейдіть у каталог проєкту:
+1) Clone the repository and navigate to the project directory:
 ```bash
-git clone <repo_url>
+git clone https://github.com/mishagitcode/installer-generator
 ```
 ```bash
 cd installer-generator
 ```
 
-2) Створіть та/або(якщо воно існує) активуйте віртуальне середовище:
+2) Create and activate a virtual environment:
 ```bash
 python -m venv venv
 ```
@@ -87,16 +99,16 @@ python -m venv venv
 venv\Scripts\activate
 ```
 
-3) Встановіть залежності:
+3) Establish dependencies:
 ```bash
 pip install -r requirements.txt
 ```
 
-4) Встановіть зовнішні інструменти:
-- NSIS — для бекенду nsis (потрібен makensis)
-- Inno Setup 6 — для бекенду inno (потрібен ISCC.exe)
+4) Install external tools:
+- NSIS — for nsis backend (makensis required)
+- Inno Setup 6 — for inno backend (ISCC.exe required)
 
-Переконайтесь, що компілятори доступні у PATH:
+Ensure that compilers are available in PATH:
 ```bash
 where makensis
 ```
@@ -104,70 +116,72 @@ where makensis
 where iscc
 ```
 
-### 3.2 Запуск через CLI
+### 2. Launch via CLI
 
-CLI-інтерфейс дозволяє згенерувати інсталяційний скрипт та (опційно) скомпілювати `.exe` файл на основі YAML-конфігурації.
+The CLI interface allows you to generate an installation script and (optionally) compile an `.exe` file based on a YAML configuration.
 
-#### Приклад запуску:
+#### Example of launch:
 ```bash
 python -m installer_gen build --config installer.yml --backend inno --out build
 ```
 
-#### Параметри:
+#### Parameters:
 
-- --config — шлях до YAML-файлу конфігурації інсталятора 
-- --backend — тип інсталятора:
-  - nsis — NSIS
-  - inno — Inno Setup 
-- --out — директорія для результатів збірки (за замовчуванням build)
+- --config — path to the installer configuration YAML file
+- --backend — installer type:
+    - nsis — NSIS
+    - inno — Inno Setup
+- --out — directory for build results (default is build)
 
-#### Результат:
+#### Result:
 
-- build/installer_specs/ — згенерований скрипт (.nsi або .iss)
-- build/payload/ — файли, що будуть включені до інсталятора 
-- build/output/ — згенерований .exe інсталятор (якщо компіляція увімкнена)
-- build/logs/ — логи компіляції (за наявності)
+- build/installer_specs/ — generated script (.nsi or .iss)
+- build/payload/ — files that will be included in the installer
+- build/output/ — generated .exe installer (if compilation is enabled)
+- build/logs/ — compilation logs (if available)
 
-### 3.3 Запуск через GUI
+### 3. Launch via GUI
 
-Для запуску графічного майстра виконайте:
+To start the graphical interface, perform the following steps:
 ```bash
 python -m installer_gen gui
 ```
 
-#### GUI працює у форматі покрокового майстра та складається з двох етапів:
+#### The GUI operates in a step-by-step interface format and consists of two stages:
 
-#### **Step 1 — Конфігурація**
-- вибір існуючого YAML-файлу або 
-- ручне введення параметрів застосунку:
-  - назва 
-  - версія 
-  - видавець 
-  - директорія встановлення 
-  - ім’я вихідного інсталятора 
-  - додавання файлів або папок до payload
+#### **Step 1 — Configuration**
+- selecting an existing YAML file or
+- manually entering application parameters:
+  - name
+  - version
+  - publisher
+  - installation directory
+  - name of the source installer
+  - adding files or folders to the payload
 
-#### **Step 2 — Збірка**
+#### **Step 2 — Collection**
 
-- вибір бекенду інсталятора (NSIS / Inno)
-- вибір директорії збірки 
-- увімкнення/вимкнення компіляції .exe 
-- запуск процесу Build
+- selection of the installer backend (NSIS / Inno)
+- selection of the build directory
+- enabling/disabling .exe compilation
+- starting the Build process
 
-#### Під час збірки:
-- лог процесу відображається у вікні GUI; 
-- після завершення показується повідомлення про успіх або помилку; 
-- вікно автоматично підлаштовується під вміст (не на весь екран).
+#### During assembly:
+- the process log is displayed in the GUI window;
+- after completion, a message about success or error is displayed;
+- the window automatically adjusts to the content.
+
+---
+
+## 🛠 Technologies
+- Python 3.10+
+- Tkinter — graphical interface
+- Jinja2 — installer templating
+- PyYAML — DSL configuration
+- SQLAlchemy — build history storage
+- NSIS — installer generation
+- Inno Setup — installer generation
 
 ---
 
-## 4. Технології
-- Python 3.10+ 
-- Tkinter — графічний інтерфейс 
-- Jinja2 — шаблонізація інсталяторів 
-- PyYAML — DSL-конфігурація 
-- SQLAlchemy — збереження історії збірок 
-- NSIS — генерація інсталяторів 
-- Inno Setup — генерація інсталяторів 
-
----
+Developed by [mishagitcode](https://github.com/mishagitcode)
