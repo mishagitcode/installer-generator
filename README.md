@@ -83,12 +83,9 @@ installer-generator/
 
 ### 1. Installation
 
-1) Clone the repository and navigate to the project directory:
+1) Clone the repository:
 ```bash
 git clone https://github.com/mishagitcode/installer-generator
-```
-```bash
-cd installer-generator
 ```
 
 2) Create and activate a virtual environment:
