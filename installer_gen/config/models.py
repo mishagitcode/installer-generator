@@ -27,4 +27,4 @@ class InstallerConfig(BaseModel):
     files: List[FileEntry] = Field(default_factory=list)
     shortcuts: ShortcutOptions = Field(default_factory=ShortcutOptions)
     icon_file: Optional[str] = None
-    license_file: str = "LICENSE.txt"
+    license_file: str = "LICENSE"
